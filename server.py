@@ -26,12 +26,6 @@ import tkinter as tk
 from tkinter import ttk
 
 
-# =====================================================================
-# Protocol: one JSON object per message, each message ends with "\n".
-# Every message is {"type": "...", "data": {...}}. (Same code in client.)
-# TCP is a byte stream: messages can arrive merged or split, so the
-# receiver keeps a buffer and cuts it at every newline.
-# =====================================================================
 RECV_SIZE = 4096
 MAX_FRAME_SIZE = 64 * 1024  # no real message comes close to this
 
@@ -84,38 +78,6 @@ def receive_messages(sock):
                 yield decode_message(frame)
 
 
-# =====================================================================
-# Message types
-#
-# client -> server
-#   JOIN   {name}                 first message of every connection
-#   PLAY   {card}                 raw text from the card box (server checks it)
-#   QUIT   {}                     Disconnect button / window closed
-#
-# server -> client
-#   OK          {name, role}      join accepted; role is "lobby" or "spectator"
-#   ERROR       {reason}          join refused / protocol error
-#   INFO        {text}            any extra information to show in the log
-#   LOBBY       {lobby, spectators}
-#   GAME_START  {rounds, players, scoreboard}
-#   GAME_STATE  {round, rounds, players, played, scoreboard, note}  (to a new spectator)
-#   HAND        {cards}           this player's remaining cards
-#   ROUND       {round, rounds}   a round is open: players may submit a card
-#   ACCEPTED    {card, round}     your card is accepted (final)
-#   INVALID     {input, reason}   your input is rejected, try again
-#   PLAYED      {name, auto}      "name played a card" (value hidden)
-#   ROUND_RESULT {round, rounds, plays, winner, winning_card, scoreboard}
-#   PLAYER_DISCONNECTED {name, scoreboard}
-#   GAME_OVER   {scoreboard, winners}
-#
-# scoreboard = list of {rank, name, score, connected}, best first
-# =====================================================================
-
-
-# =====================================================================
-# Deck: the course-provided function. Do not change it.
-# =====================================================================
-#you have to import random at the beginning of your code
 def create_deck (seed, size):
     deck = []
     random.seed(seed)
@@ -127,10 +89,6 @@ def create_deck (seed, size):
     return deck
 
 
-# =====================================================================
-# Server data
-# =====================================================================
-# server states
 LOBBY = "LOBBY"            # no game: clients wait in the lobby
 ROUND_OPEN = "ROUND_OPEN"  # a game is running and a round is waiting for cards
 GAME_OVER = "GAME_OVER"    # final results are being sent, then back to LOBBY
@@ -275,11 +233,6 @@ def log_scoreboard(title):
         log("    " + line)
 
 
-# =====================================================================
-# Card input check. A standalone function: it only looks at its
-# arguments, so it can be tested on its own. Returns (card, None) when
-# the input is valid, otherwise (None, reason).
-# =====================================================================
 DECIMAL_RE = re.compile(r"[+-]?(\d+[.,]\d*|[.,]\d+)")
 SIGNED_RE = re.compile(r"[+-]\d+")
 
@@ -322,9 +275,6 @@ def validate_card(text, hand, played, choice, deck_size):
     return value, None
 
 
-# =====================================================================
-# Game flow (all of it runs while holding `lock`)
-# =====================================================================
 def start_game(rounds_text, seed_text):
     """Called by the Start button on the GUI thread. Returns True if a game started."""
     global game
