@@ -6,7 +6,7 @@ SUPades is a multiplayer client-server card game developed as a university compu
 
 The server manages card distribution, round progression, input validation, and score calculation, while multiple clients can connect as players or spectators.
 
-## Planned Features
+## Features
 
 - Multiplayer client-server architecture
 - TCP socket communication
@@ -37,14 +37,20 @@ The server manages card distribution, round progression, input validation, and s
 
 | File / Directory | Description |
 |---|---|
-| `server.py` | Server application and game management |
-| `client.py` | Client application and graphical user interface |
-| `protocol.py` | Shared TCP communication protocol |
-| `deck.py` | Seed-based deck generation |
-| `DESIGN.md` | Technical design and communication specifications |
+| `server.py` | Server application: GUI, lobby, deck (`create_deck`), rounds, input validation, scoring |
+| `client.py` | Client application: GUI, connection, lobby, game panel and card submission |
 | `README.md` | Project overview and documentation |
-| `tests/` | Unit and integration tests |
 | `.gitignore` | Files excluded from version control |
+
+The shared message protocol is included in both `server.py` and `client.py`, because the project is submitted as two standalone files.
+
+## How to Run
+
+1. Start the server: `python3 server.py`, enter a port (default `12345`) and press **Listen**.
+2. Start one or more clients: `python3 client.py`, enter the server IP, the port and a unique name, then press **Connect**.
+3. When at least two clients are in the lobby, enter the number of rounds and a seed on the server and press **Start Game**.
+
+On macOS, ports 5000 and 7000 are usually taken by AirPlay Receiver, so use a higher port such as `12345`.
 
 ## Technical Architecture
 
@@ -52,7 +58,7 @@ The project follows a centralized client-server architecture.
 
 - The server maintains the authoritative game state.
 - Clients communicate with the server through TCP sockets.
-- Messages are exchanged using newline-delimited JSON with UTF-8 encoding.
+- Messages are exchanged using newline-delimited JSON with UTF-8 encoding: `{"type": ..., "data": {...}}`.
 - Network operations are handled using separate threads.
 - GUI updates are performed safely through the main thread.
 - All gameplay decisions and card input validations are handled by the server.
@@ -63,27 +69,27 @@ The project follows a centralized client-server architecture.
 
 - [x] Define the technical architecture
 - [x] Design the communication protocol
-- [x] Implement the shared protocol module
-- [ ] Develop the server GUI
-- [ ] Develop the client GUI
-- [ ] Implement TCP connection management
-- [ ] Implement lobby management
-- [ ] Implement username validation
-- [ ] Handle connection and disconnection errors
-- [ ] Perform multiplayer connection tests
+- [x] Implement the shared protocol (included in both files)
+- [x] Develop the server GUI
+- [x] Develop the client GUI
+- [x] Implement TCP connection management
+- [x] Implement lobby management
+- [x] Implement username validation
+- [x] Handle connection and disconnection errors
+- [x] Perform multiplayer connection tests
 
 ### Week 2 – Game Logic and Spectator Management
 
-- [ ] Implement game initialization
-- [ ] Implement deck generation and card distribution
-- [ ] Develop the client game interface
-- [ ] Implement server-side card validation
-- [ ] Implement round progression
-- [ ] Implement score calculation and ranking
-- [ ] Implement spectator functionality
-- [ ] Handle disconnected players
-- [ ] Implement automatic card selection
-- [ ] Implement game completion and lobby reset
+- [x] Implement game initialization
+- [x] Implement deck generation and card distribution
+- [x] Develop the client game interface
+- [x] Implement server-side card validation
+- [x] Implement round progression
+- [x] Implement score calculation and ranking
+- [x] Implement spectator functionality
+- [x] Handle disconnected players
+- [x] Implement automatic card selection
+- [x] Implement game completion and lobby reset
 - [ ] Perform full gameplay tests
 
 ### Week 3 – Testing and Final Preparation
@@ -105,10 +111,11 @@ The project follows a centralized client-server architecture.
 | `main` | Stable and integrated project code |
 | `client-dev` | Client-side development |
 | `server-dev` | Server-side development |
+| `full-implementation` | Complete server and client implementation |
 
 ## Development Status
 
-**Under Development – Week 1**
+**Under Development – Testing**: all features are implemented; full gameplay tests and cross-testing are in progress.
 
 ## Authors
 
